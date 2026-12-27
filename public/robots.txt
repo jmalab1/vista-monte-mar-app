@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /vista_monte_mar/
+Disallow: /vista_monte_mar/login
+Disallow: /vista_monte_mar/forgot-password
+Disallow: /vista_monte_mar/manage_inventory
+Disallow: /vista_monte_mar/manage_checklist
+Disallow: /vista_monte_mar/inventory
+Disallow: /vista_monte_mar/checklist
+Disallow: /vista_monte_mar/history
+Disallow: /vista_monte_mar/audit
+Disallow: /vista_monte_mar/email-history
+Disallow: /api/
+
+Sitemap: https://casajadecr.com/sitemap.xml
