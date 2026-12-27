@@ -1,0 +1,53 @@
+log_format visitor_json escape=json '{"time":"$time_iso8601","remote_addr":"$remote_addr","method":"$request_method","uri":"$uri","status":$status,"referer":"$http_referer","user_agent":"$http_user_agent","request_time":$request_time}';
+
+server {
+    listen 80;
+    server_name www.casajadecr.com;
+
+    location = / {
+        return 301 https://casajadecr.com/vista_monte_mar/;
+    }
+
+    location / {
+        return 301 https://casajadecr.com$request_uri;
+    }
+}
+
+server {
+    listen 80 default_server;
+    server_name localhost casajadecr.com;
+
+    # Emit relative Location headers so redirects stay on HTTPS behind Cloud Run's TLS proxy.
+    absolute_redirect off;
+    port_in_redirect off;
+
+    root /app/dist;
+    index index.html;
+
+    location = / {
+        return 301 /vista_monte_mar/;
+    }
+
+    location = /robots.txt {
+        try_files /robots.txt =404;
+    }
+
+    location = /sitemap.xml {
+        try_files /sitemap.xml =404;
+    }
+
+    location /vista_monte_mar/ {
+        access_log /var/log/nginx/visitor_traffic.log visitor_json;
+        rewrite ^/vista_monte_mar/(.*)$ /$1 break;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
